@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>零售财富运营资格考试（柜面渠道 2026.12月）</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b5172d'/%3E%3Cpath d='M18 19h28v7H18zm0 13h28v7H18zm0 13h18v5H18z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="questions.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="exam-layout" id="app">
+    <main class="paper" id="examPaper" aria-labelledby="examTitle">
+      <div class="review-banner" id="reviewBanner" hidden>
+        <div class="review-banner-top">
+          <div class="review-banner-title">
+            <span class="review-kicker">试卷回看</span>
+            <h2>原卷与答案解析</h2>
+          </div>
+          <div class="review-banner-summary" aria-live="polite">
+            <span class="review-score-pill" id="reviewScorePill">得分 0 / 100</span>
+            <span class="review-summary-text" id="reviewSummaryText"></span>
+          </div>
+          <button class="btn review-exit-btn" id="reviewExitBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 6 8.5 12l6 6"/>
+            </svg>
+            <span>返回成绩</span>
+          </button>
+        </div>
+        <div class="review-banner-legend" aria-label="原卷标记说明">
+          <span class="review-legend-item"><i class="review-dot is-correct"></i>绿色：正确答案</span>
+          <span class="review-legend-item"><i class="review-dot is-wrong"></i>红色：你的错误选择</span>
+          <span class="review-legend-note">多选题漏选时，未选的正确项也会以绿色标出。</span>
+        </div>
+      </div>
+      <header class="paper-header">
+        <h1 class="exam-title" id="examTitle">零售财富运营资格考试（柜面渠道 2026.12月）</h1>
+      </header>
+      <div id="questionSections"></div>
+      <noscript>
+        <div class="fatal-notice">
+          <h2>需要启用 JavaScript</h2>
+          <p>本考试页面需要 JavaScript 才能显示试题、计时和自动交卷，请启用后刷新页面。</p>
+        </div>
+      </noscript>
+    </main>
+
+    <aside class="side-panel" aria-label="考试信息与答题卡">
+      <section class="side-top" aria-label="考试信息与答题情况">
+        <dl class="candidate-grid">
+          <div class="candidate-item candidate-item--name">
+            <dt>姓名：</dt>
+            <dd id="candidateName">考生</dd>
+          </div>
+          <div class="candidate-item">
+            <dt>考试时长：</dt>
+            <dd id="durationText">30分钟</dd>
+          </div>
+          <div class="candidate-item">
+            <dt>合格分数：</dt>
+            <dd id="passScoreText">90</dd>
+          </div>
+          <div class="candidate-item">
+            <dt>考试次数：</dt>
+            <dd id="attemptsText">不限次数</dd>
+          </div>
+        </dl>
+
+        <div class="integrity-note" title="考试期间禁止复制、粘贴、剪切或打印；累计离开考试页面 3 次将自动交卷。">
+          <svg class="integrity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 5 6v5.2c0 4.3 2.8 7.7 7 9.8 4.2-2.1 7-5.5 7-9.8V6l-7-3Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>禁止复制粘贴 · 离开3次自动交卷</span>
+        </div>
+
+        <div class="stats-heading">
+          <h2>答题情况</h2>
+        </div>
+
+        <div class="status-grid">
+          <div class="stat">
+            <div class="stat-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/>
+                <path d="m8 12 2.6 2.6L16.3 9"/>
+              </svg>
+              <span>完成情况</span>
+            </div>
+            <div class="stat-value" aria-live="polite">
+              <span id="answeredCount">0</span><span class="stat-total" id="totalCount">/45</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M12 7.3v5.2l3.4 2"/>
+              </svg>
+              <span>剩余时间</span>
+            </div>
+            <div class="stat-value timer-value" id="timer" role="timer" aria-label="考试剩余时间">00:30:00</div>
+          </div>
+        </div>
+
+        <div class="progress-track" id="progressTrack" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="45" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
+
+      <div class="side-gap" aria-hidden="true"></div>
+
+      <section class="side-answer" aria-label="答题卡">
+        <div class="answer-head">
+          <h2>答题卡</h2>
+          <label class="mark-filter" for="onlyMarked">
+            <input type="checkbox" id="onlyMarked">
+            <span class="filter-box" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3.2 8.2 3 3 6.4-6.5"/>
+              </svg>
+            </span>
+            <span>只看标记</span>
+          </label>
+        </div>
+
+        <div class="answer-scroll" id="answerScroll">
+          <div id="answerGroups"></div>
+          <div class="answer-empty" id="answerEmpty" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 21V4"/>
+              <path d="M5.5 4.5c3.6-2 6.5 1.8 10.8.1.6-.2 1.2.2 1.3.8l1.1 6.2c.1.6-.2 1.1-.7 1.3-4.2 1.8-7.7-1.9-12.5-.1"/>
+            </svg>
+            <p>暂无标记题目</p>
+            <span>点击题目右侧的小旗子即可标记</span>
+          </div>
+        </div>
+
+        <div class="legend" aria-label="答题卡图例">
+          <div class="legend-item"><span class="legend-swatch legend-swatch--todo"></span><span>未做</span></div>
+          <div class="legend-item"><span class="legend-swatch legend-swatch--done"></span><span>已做</span></div>
+          <div class="legend-item"><span class="legend-swatch legend-swatch--current"></span><span>当前</span></div>
+          <div class="legend-item">
+            <svg class="legend-flag" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M5 3.25c.55 0 1 .45 1 1v16.5a1 1 0 0 1-2 0V4.25c0-.55.45-1 1-1Zm2.25 2.31c2.45-.9 4.74-.36 6.96.38 1.58.52 3.05.94 4.78.5a1 1 0 0 1 1.25.86l.58 5.19a1 1 0 0 1-.74 1.1c-2.22.56-4.17.08-6.16-.56-1.9-.61-3.77-.99-5.68-.44V5.56Z"/>
+            </svg>
+            <span>标记</span>
+          </div>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" type="button">交卷</button>
+      </section>
+    </aside>
+  </div>
+
+  <div class="watermark-layer" id="watermarkLayer" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- 交卷确认 -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <div class="modal-icon modal-icon--confirm" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 4h8l3 3v13H5V4h3Z"/>
+          <path d="M8.5 13.2 10.7 15.5l4.8-5.1"/>
+        </svg>
+      </div>
+      <h2 id="confirmTitle">确认交卷？</h2>
+      <p class="modal-text" id="confirmText"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelSubmitBtn" type="button">继续答题</button>
+        <button class="btn btn-primary" id="confirmSubmitBtn" type="button">确认交卷</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 离开提醒 -->
+  <div class="modal-backdrop" id="leaveModal" hidden>
+    <section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="leaveTitle" aria-describedby="leaveText">
+      <div class="modal-icon modal-icon--warning" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.3 4.2 2.7 17.3A1.8 1.8 0 0 0 4.3 20h15.4a1.8 1.8 0 0 0 1.6-2.7L13.7 4.2a2 2 0 0 0-3.4 0Z"/>
+          <path d="M12 9v4.5"/>
+          <circle cx="12" cy="16.7" r=".9" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <h2 id="leaveTitle">离开考试提醒</h2>
+      <p class="modal-text" id="leaveLead">检测到您离开了考试页面，离开期间计时不会暂停。</p>
+      <div class="leave-counter" aria-label="已离开次数">
+        <span id="leaveCount">1</span><span class="leave-total">/ 3 次</span>
+      </div>
+      <div class="leave-dots" id="leaveDots" aria-hidden="true">
+        <span class="leave-dot"></span><span class="leave-dot"></span><span class="leave-dot"></span>
+      </div>
+      <p class="leave-warning" id="leaveText"></p>
+      <button class="btn btn-primary btn-block" id="resumeExamBtn" type="button">返回考试</button>
+    </section>
+  </div>
+
+  <!-- 交卷结果 -->
+  <div class="modal-backdrop" id="resultModal" hidden>
+    <section class="modal result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultSubtitle">
+      <div class="modal-icon result-icon" id="resultIcon" aria-hidden="true"></div>
+      <h2 id="resultTitle">交卷成功</h2>
+      <p class="modal-text" id="resultSubtitle"></p>
+
+      <div class="result-score-card">
+        <div class="score-ring" id="scoreRing">
+          <div class="score-ring-inner">
+            <span class="score-number" id="resultScore">0</span>
+            <span class="score-total">/ 100</span>
+          </div>
+        </div>
+        <div class="result-verdict">
+          <span class="verdict-badge" id="resultBadge">合格</span>
+          <p class="verdict-caption" id="resultVerdictText"></p>
+        </div>
+      </div>
+
+      <div class="result-stats">
+        <div class="result-stat">
+          <div class="result-stat-value" id="resultCorrect">0 / 45</div>
+          <div class="result-stat-label">答对题数</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-value" id="resultTime">00:00:00</div>
+          <div class="result-stat-label">考试用时</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-value" id="resultDepartures">0 / 3</div>
+          <div class="result-stat-label">离开次数</div>
+        </div>
+      </div>
+
+      <div class="result-breakdown" id="resultBreakdown"></div>
+
+      <div class="result-actions">
+        <button class="btn btn-secondary" id="viewPaperBtn" type="button" title="查看本场考试的题目、你的作答与正确答案">查看原卷</button>
+        <button class="btn btn-primary" id="retryBtn" type="button">重新考试</button>
+      </div>
+      <p class="result-footnote">重新考试将清空本次作答、重新随机抽取 45 道题，并重新开始 30 分钟计时。</p>
+    </section>
+  </div>
+
+  <div class="fatal-notice" id="fatalNotice" hidden role="alert">
+    <h2>试卷加载失败</h2>
+    <p id="fatalMessage">请确认 questions.js 与 index.html 位于同一目录后刷新页面。</p>
+  </div>
+</body>
+</html>

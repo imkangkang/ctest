@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>打字速度测试 · 练习</title>
+  <style>
+    :root {
+      --text: #111217;
+      --muted: #86909c;
+      --line: #d9d9d9;
+      --input-bg: #f2f3f5;
+      --focus: #c8152d;
+      --ok: #16a34a;
+      --bad: #c8152d;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      padding: 18px 28px 70px;
+    }
+
+    /* ---------- 顶部工具栏 ---------- */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand { font-size: 18px; font-weight: 600; letter-spacing: .5px; color: var(--text); }
+    .brand::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--focus);
+      border-radius: 2px;
+      margin-right: 8px;
+      vertical-align: -2px;
+    }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    select {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus { border-color: var(--focus); }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .btn:hover { border-color: var(--focus); color: var(--focus); }
+    .btn.primary {
+      background: var(--focus);
+      border-color: var(--focus);
+      color: #fff;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 10px 28px;
+      border-radius: 8px;
+    }
+    .btn.primary:hover { background: #a91226; color: #fff; }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #4e5969;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input { accent-color: var(--focus); width: 15px; height: 15px; cursor: pointer; }
+
+    /* ---------- 统计条 ---------- */
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 28px;
+      padding: 12px 16px;
+      background: #f7f8fa;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .stat { display: inline-flex; align-items: baseline; gap: 6px; }
+    .stat .value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+    .stat .label { font-size: 12px; color: var(--muted); }
+
+    /* ---------- 一行内容 + 一行输入框 ---------- */
+    .card { padding: 0; margin: 0; background: transparent; }
+    .rows { display: flex; flex-direction: column; }
+    .line-block { padding: 30px 0 32px; transition: opacity .18s ease; }
+    .line-block:first-child { padding-top: 26px; }
+    /* 未解锁的行：整行（原标题内容 + 输入框）灰显 */
+    .line-block.future { opacity: .42; }
+    .content {
+      font-size: 24px;
+      line-height: 1.6;
+      letter-spacing: .3px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 0 20px;
+      margin-bottom: 16px;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .content-canvas { display: block; width: 100%; }
+
+    .line-input {
+      display: block;
+      width: 100%;
+      height: 56px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 18px;
+      font-size: 24px;
+      line-height: 1.4;
+      outline: none;
+      font-family: inherit;
+      transition: border-color .12s, background .12s, box-shadow .12s;
+    }
+    .line-input::placeholder { color: #a9b4c4; -webkit-text-fill-color: #a9b4c4; opacity: 1; }
+    .line-input:disabled {
+      opacity: 1;
+      color: var(--text);
+      -webkit-text-fill-color: var(--text);
+      cursor: not-allowed;
+    }
+    .line-input:focus {
+      background: #fff;
+      border-color: var(--focus);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .10);
+    }
+
+    .hint {
+      margin: 4px 0 0;
+      padding: 0 20px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    /* ---------- 结果弹窗 ---------- */
+    .mask {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, .35);
+      backdrop-filter: blur(2px);
+      z-index: 10;
+      padding: 16px;
+      animation: fade .18s ease;
+    }
+    .mask.hidden { display: none; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .result {
+      width: min(460px, 100%);
+      background: #fff;
+      border: 1px solid #e5e8ef;
+      border-radius: 16px;
+      padding: 26px;
+      text-align: center;
+      color: var(--text);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .18);
+      animation: pop .2s ease;
+    }
+    @keyframes pop {
+      from { transform: scale(.94); opacity: .4; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .result h2 { margin: 0 0 18px; font-size: 20px; font-weight: 600; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .grid > div {
+      background: #f7f8fa;
+      border: 1px solid #ebeef2;
+      border-radius: 10px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .grid b { font-size: 22px; font-variant-numeric: tabular-nums; }
+    .grid span { font-size: 11px; color: var(--muted); }
+    .msg { color: #4e5969; font-size: 14px; margin: 0 0 18px; line-height: 1.6; }
+
+    /* ---------- 开发者工具遮罩 ---------- */
+    .guard-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .guard-mask.hidden { display: none; }
+    .guard-box h2 { font-size: 20px; margin: 14px 0 8px; color: var(--text); font-weight: 600; }
+    .guard-box p { font-size: 14px; color: var(--muted); margin: 0; }
+    .guard-icon {
+      display: inline-flex;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #fff1f0;
+      color: var(--focus);
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    body.devtools-open .rows { visibility: hidden; }
+
+    /* ---------- 切屏警告提示 ---------- */
+    .switch-notice {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      max-width: calc(100% - 32px);
+      background: #fff1f0;
+      border: 1px solid #ffa39e;
+      color: #a8071a;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+    }
+    .switch-notice.hidden { display: none; }
+
+    @media (max-width: 700px) {
+      .app { padding: 14px 12px 50px; }
+      .brand { font-size: 16px; }
+      .stats { gap: 6px 18px; padding: 10px 12px; }
+      .line-block { padding: 22px 0 24px; }
+      .line-block:first-child { padding-top: 20px; }
+      .content { font-size: 19px; padding: 0 6px; margin-bottom: 12px; }
+      .line-input { height: 48px; font-size: 19px; padding: 0 12px; }
+      .hint { padding: 0 6px; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">打字速度测试</div>
+      <div class="controls">
+        <select id="langSelect" title="语言">
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+        </select>
+        <select id="modeSelect" title="测试时间">
+          <option value="60">限时 1 分钟</option>
+          <option value="120">限时 2 分钟</option>
+          <option value="180">限时 3 分钟</option>
+          <option value="300">限时 5 分钟</option>
+          <option value="600">限时 10 分钟</option>
+          <option value="full">打完为止</option>
+        </select>
+        <label class="toggle" title="开启后显示逐字对错颜色"><input type="checkbox" id="highlightToggle" checked /> 逐字高亮</label>
+        <button id="newTextBtn" class="btn">换一组</button>
+        <button id="restartBtn" class="btn">重新开始</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span class="value" id="timeValue">60</span><span class="label" id="timeLabel">剩余秒数</span></div>
+      <div class="stat"><span class="value" id="progress">0/8</span><span class="label">已完成行数</span></div>
+      <div class="stat"><span class="value" id="switchCount">0/3</span><span class="label">切屏次数</span></div>
+      <div class="stat"><span class="value" id="cpm">0</span><span class="label">字/分钟 · CPM</span></div>
+      <div class="stat"><span class="value" id="wpm">0</span><span class="label">WPM（5字符/词）</span></div>
+      <div class="stat"><span class="value" id="acc">100%</span><span class="label">准确率</span></div>
+    </div>
+
+    <main class="card">
+      <div id="rows" class="rows"></div>
+      <div class="hint">每行内容对应一行输入框，需按顺序逐行输入：只有当前行可以输入，完全正确后自动锁定并跳到下一行；开始输入即计时，测试时间可选 1、2、3、5、10 分钟；原文采用 Canvas 绘制、不保存在页面元素中，并已禁止选中和复制；正确为绿色、错误为红色、当前字符为黄色高亮；切换网页或窗口累计 3 次将自动交卷。</div>
+    </main>
+  </div>
+
+  <div id="resultMask" class="mask hidden">
+    <div class="result">
+      <h2 id="resultTitle">测试完成</h2>
+      <div class="grid">
+        <div><b id="rCpm">0</b><span>字/分钟</span></div>
+        <div><b id="rWpm">0</b><span>WPM</span></div>
+        <div><b id="rAcc">0%</b><span>准确率</span></div>
+        <div><b id="rTime">0s</b><span>用时</span></div>
+      </div>
+      <p id="rMsg" class="msg"></p>
+      <button id="againBtn" class="btn primary">再来一组</button>
+    </div>
+  </div>
+
+  <div id="guardMask" class="guard-mask hidden" role="alert">
+    <div class="guard-box">
+      <div class="guard-icon">!</div>
+      <h2>检测到开发者工具</h2>
+      <p>请关闭开发者工具后继续练习。</p>
+    </div>
+  </div>
+
+  <div id="switchNotice" class="switch-notice hidden" role="alert"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------- 考试风格题干：中文 + 数字 + 字母 随机组合 ---------- */
+    var ZH_PLACE = [
+      '官渡区南窑永胜路金龙饭店后侧',
+      '官渡区民航路融城金阶广场',
+      '经开区世纪大道国际金融中心',
+      '高新区科技路软件园二期',
+      '海淀区中关村大街创业大厦',
+      '浦东新区张江路电子商务园',
+      '天河区体育西路商务写字楼',
+      '锦江区红星路文化传媒中心',
+      '鼓楼区中山北路邮政支局',
+      '雨花区韶山北路商贸大厦',
+      '西湖区文三路软件园',
+      '和平区建设路新华书店旁',
+      '南山区科技园高新南一道',
+      '江汉区解放大道物流中心',
+      '青羊区人民中路国际贸易城',
+      '历下区经十路奥体中心东侧',
+      '岳麓区麓谷大道创业基地',
+      '洪山区珞喻路科技一条街',
+      '金牛区蜀汉路西区花园',
+      '思明区湖滨南路商业广场'
+    ];
+    var ZH_COMPANY = [
+      '迅达广告传媒有限公司',
+      '宏远科技发展有限公司',
+      '恒通商贸有限责任公司',
+      '华信电子商务有限公司',
+      '金桥物流配送中心',
+      '鼎盛文化传播有限公司',
+      '鑫源建材经营部',
+      '环球国际旅行社'
+    ];
+    var ZH_BRANCH = [
+      '建行阳明支行',
+      '工行解放路支行',
+      '农行高新支行',
+      '中行中山路支行',
+      '交行城东支行',
+      '招行人民路支行',
+      '邮储银行营业部'
+    ];
+    var ZH_HEAD = [
+      '公司南昌分',
+      '公司成都分',
+      '公司广州分',
+      '公司杭州分',
+      '公司南京分',
+      '公司武汉分',
+      '分公司',
+      '营业部'
+    ];
+    var ZH_NAME = [
+      '钮介辉', '王建国', '李秀英', '张伟民', '刘晓东', '陈志强',
+      '赵丽华', '周文斌', '吴海滨', '徐晓明', '孙玉兰', '马国庆'
+    ];
+
+    var EN_LINES = [
+      'The quick brown fox jumps over the lazy dog.',
+      'The calm river flows quietly beneath the old bridge.',
+      'Practice makes progress, not perfection.',
+      'Small consistent actions create remarkable results.',
+      'Start where you are, use what you have, and keep going.',
+      'The best way to predict the future is to create it.',
+      'Stay curious, keep learning, and ask better questions.',
+      'Good typing is about rhythm, accuracy, and confidence.',
+      'A steady rhythm matters more than raw speed.',
+      'Every minute of careful practice builds lasting speed.',
+      'Focus on accuracy first, and speed will follow naturally.',
+      'Consistency turns small daily efforts into real progress.'
+    ];
+
+    var LINES_PER_ROUND = 8;
+
+    var els = {
+      lang: document.getElementById('langSelect'),
+      mode: document.getElementById('modeSelect'),
+      highlight: document.getElementById('highlightToggle'),
+      newText: document.getElementById('newTextBtn'),
+      restart: document.getElementById('restartBtn'),
+      rows: document.getElementById('rows'),
+      progress: document.getElementById('progress'),
+      timeValue: document.getElementById('timeValue'),
+      timeLabel: document.getElementById('timeLabel'),
+      cpm: document.getElementById('cpm'),
+      wpm: document.getElementById('wpm'),
+      acc: document.getElementById('acc'),
+      mask: document.getElementById('resultMask'),
+      again: document.getElementById('againBtn'),
+      rCpm: document.getElementById('rCpm'),
+      rWpm: document.getElementById('rWpm'),
+      rAcc: document.getElementById('rAcc'),
+      rTime: document.getElementById('rTime'),
+      rMsg: document.getElementById('rMsg'),
+      guard: document.getElementById('guardMask'),
+      resultTitle: document.getElementById('resultTitle'),
+      switchCount: document.getElementById('switchCount'),
+      switchNotice: document.getElementById('switchNotice')
+    };
+
+    var state = {
+      lines: [],
+      inputs: [],
+      canvases: [],
+      rows: [],
+      lang: 'zh',
+      mode: 'timed',
+      duration: 60,
+      started: false,
+      finished: false,
+      startTime: 0,
+      timerId: null,
+      focusIndex: -1,
+      currentIndex: 0,
+      showHighlight: true
+    };
+
+    var composingIndex = -1;
+
+    function randInt(min, max) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function digits(len) {
+      var s = '';
+      for (var i = 0; i < len; i++) s += String(Math.floor(Math.random() * 10));
+      return s;
+    }
+
+    function randomLetter() {
+      return String.fromCharCode(65 + randInt(0, 25));
+    }
+
+    function makeZhLine() {
+      var mode = Math.floor(Math.random() * 3);
+      var out = '';
+      if (mode === 0) {
+        out = pick(ZH_PLACE) + digits(randInt(13, 18)) + pick(ZH_COMPANY) + digits(randInt(5, 7));
+      } else if (mode === 1) {
+        out = pick(ZH_HEAD) + digits(randInt(7, 11));
+        if (Math.random() < 0.6) out += '.' + digits(2);
+        out += pick(ZH_BRANCH) + pick(ZH_NAME) + digits(randInt(8, 10));
+      } else {
+        out = digits(randInt(7, 10)) + pick(ZH_PLACE) + (Math.random() < 0.5 ? randomLetter() : '') + digits(randInt(11, 15));
+        if (out.length <= 32 && Math.random() < 0.5) out += pick(ZH_COMPANY);
+      }
+      return out;
+    }
+
+    function lineCountForRound() {
+      if (state.mode !== 'timed') return LINES_PER_ROUND;
+      var minutes = Math.max(1, Math.round(state.duration / 60));
+      return Math.max(LINES_PER_ROUND, minutes * 6);
+    }
+
+    function pickLines(lang) {
+      var count = lineCountForRound();
+      var lines = [];
+      if (lang === 'zh') {
+        for (var i = 0; i < count; i++) lines.push(makeZhLine());
+        return lines;
+      }
+      var pool = EN_LINES.slice();
+      for (var k = pool.length - 1; k > 0; k--) {
+        var j = Math.floor(Math.random() * (k + 1));
+        var t = pool[k];
+        pool[k] = pool[j];
+        pool[j] = t;
+      }
+      while (lines.length < count) {
+        for (var q = 0; q < pool.length && lines.length < count; q++) lines.push(pool[q]);
+        if (lines.length < count) {
+          for (var s = pool.length - 1; s > 0; s--) {
+            var r2 = Math.floor(Math.random() * (s + 1));
+            var tmp = pool[s];
+            pool[s] = pool[r2];
+            pool[r2] = tmp;
+          }
+        }
+      }
+      return lines;
+    }
+
+    /* ---------- 构建“一行内容 + 一行输入框” ---------- */
+    function buildRows() {
+      els.rows.innerHTML = '';
+      els.rows.className = 'rows';
+      state.inputs = [];
+      state.canvases = [];
+      state.rows = [];
+
+      for (var i = 0; i < state.lines.length; i++) {
+        (function (idx) {
+          var target = state.lines[idx];
+          var block = document.createElement('div');
+          block.className = 'line-block';
+
+          var content = document.createElement('div');
+          content.className = 'content';
+          content.setAttribute('aria-label', '第 ' + (idx + 1) + ' 行内容');
+
+          var canvas = document.createElement('canvas');
+          canvas.className = 'content-canvas';
+          canvas.setAttribute('aria-hidden', 'true');
+          content.appendChild(canvas);
+          content.addEventListener('selectstart', function (e) { e.preventDefault(); });
+          block.appendChild(content);
+
+          var input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'line-input';
+          input.autocomplete = 'off';
+          input.spellcheck = false;
+          input.setAttribute('autocapitalize', 'off');
+          input.setAttribute('autocorrect', 'off');
+          input.setAttribute('aria-label', '第 ' + (idx + 1) + ' 行输入框');
+          input.placeholder = '请输入试题内容';
+          input.disabled = idx !== state.currentIndex;
+          block.appendChild(input);
+
+          els.rows.appendChild(block);
+          state.rows[idx] = block;
+          state.inputs[idx] = input;
+          state.canvases[idx] = canvas;
+
+          input.addEventListener('input', function (e) { onInput(idx, e); });
+          input.addEventListener('compositionstart', function () { composingIndex = idx; });
+          input.addEventListener('compositionend', function () {
+            composingIndex = -1;
+            afterChange(idx);
+          });
+          input.addEventListener('focus', function () {
+            if (guardOpen) { input.blur(); return; }
+            state.focusIndex = idx;
+            updateAllRows();
+          });
+          input.addEventListener('blur', function () {
+            if (state.focusIndex === idx) {
+              state.focusIndex = -1;
+              updateAllRows();
+            }
+          });
+          ['paste', 'drop', 'dragover', 'copy', 'cut'].forEach(function (ev) {
+            input.addEventListener(ev, function (e) { e.preventDefault(); });
+          });
+          input.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        })(i);
+      }
+    }
+
+    function focusInput(idx) {
+      var input = state.inputs[idx];
+      if (!input) return;
+      input.focus();
+      if (typeof input.scrollIntoView === 'function') {
+        input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+
+    function allDone() {
+      for (var i = 0; i < state.inputs.length; i++) {
+        if (state.inputs[i].value !== state.lines[i]) return false;
+      }
+      return true;
+    }
+
+    /* ---------- 题目文本用 Canvas 绘制（DOM 中不保留原文字符） ---------- */
+    function contentFont() {
+      var size = window.innerWidth <= 700 ? 19 : 24;
+      return {
+        css: size + 'px "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif',
+        lineHeight: size * 1.6,
+        letterSpacing: 0.3
+      };
+    }
+
+    function drawRow(idx) {
+      var canvas = state.canvases[idx];
+      var input = state.inputs[idx];
+      if (!canvas || !input) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      var target = state.lines[idx];
+      var typed = input.value;
+      var active = state.focusIndex === idx;
+      var show = state.showHighlight;
+      var f = contentFont();
+
+      var cssWidth = canvas.clientWidth;
+      if (!cssWidth) return;
+      ctx.font = f.css;
+
+      var layout = [];
+      var x = 0;
+      var lineTop = 0;
+      for (var i = 0; i < target.length; i++) {
+        var ch = target.charAt(i);
+        var w = ctx.measureText(ch).width + f.letterSpacing;
+        if (x > 0 && x + w > cssWidth) {
+          x = 0;
+          lineTop += f.lineHeight;
+        }
+        var status = '';
+        if (show) {
+          if (i < typed.length) status = typed.charAt(i) === ch ? 'ok' : 'bad';
+          else if (i === typed.length && active) status = 'cur';
+        }
+        layout.push({ ch: ch, x: x, top: lineTop, w: w, status: status });
+        x += w;
+      }
+
+      var totalHeight = lineTop + f.lineHeight;
+      var dpr = window.devicePixelRatio || 1;
+
+      if (canvas.width !== Math.round(cssWidth * dpr) || canvas.height !== Math.round(totalHeight * dpr)) {
+        canvas.width = Math.round(cssWidth * dpr);
+        canvas.height = Math.round(totalHeight * dpr);
+        canvas.style.height = totalHeight + 'px';
+        ctx = canvas.getContext('2d');
+      } else if (canvas.style.height !== totalHeight + 'px') {
+        canvas.style.height = totalHeight + 'px';
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssWidth, totalHeight);
+      ctx.font = f.css;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+
+      for (var j = 0; j < layout.length; j++) {
+        var c = layout[j];
+        if (c.status === 'bad') {
+          ctx.fillStyle = '#fff1f0';
+          ctx.fillRect(c.x, c.top, c.w, f.lineHeight);
+          ctx.fillStyle = '#c8152d';
+          ctx.fillRect(c.x, c.top + f.lineHeight - 2, c.w, 1.5);
+        } else if (c.status === 'cur') {
+          ctx.fillStyle = '#fff7e6';
+          ctx.fillRect(c.x, c.top, c.w, f.lineHeight);
+          ctx.fillStyle = '#f0a020';
+          ctx.fillRect(c.x, c.top + f.lineHeight - 2, c.w, 2);
+        }
+        ctx.fillStyle = c.status === 'ok' ? '#16a34a' : c.status === 'bad' ? '#c8152d' : '#111217';
+        ctx.fillText(c.ch, c.x, c.top + f.lineHeight / 2);
+      }
+    }
+
+    function updateRow(idx) {
+      var typed = state.inputs[idx].value;
+      var target = state.lines[idx];
+      var hasError = false;
+
+      var n = Math.min(typed.length, target.length);
+      for (var j = 0; j < n; j++) {
+        if (typed.charAt(j) !== target.charAt(j)) { hasError = true; break; }
+      }
+      if (typed.length > target.length) hasError = true;
+
+      drawRow(idx);
+
+      var block = state.rows[idx];
+      if (!block) return;
+      var done = typed.length > 0 && typed === target;
+      block.classList.toggle('future', idx > state.currentIndex);
+      block.classList.toggle('current', idx === state.currentIndex);
+      block.classList.toggle('done', done);
+      block.classList.toggle('has-error', hasError && !done);
+    }
+
+    function updateAllRows() {
+      for (var i = 0; i < state.inputs.length; i++) updateRow(i);
+    }
+
+    /* ---------- 统计 ---------- */
+    function computeTotals() {
+      var typedCount = 0;
+      var correct = 0;
+      var doneLines = 0;
+      for (var i = 0; i < state.lines.length; i++) {
+        var typed = state.inputs[i].value;
+        var target = state.lines[i];
+        typedCount += typed.length;
+        if (typed === target) doneLines++;
+        var n = Math.min(typed.length, target.length);
+        for (var j = 0; j < n; j++) {
+          if (typed.charAt(j) === target.charAt(j)) correct++;
+        }
+      }
+      return { typedCount: typedCount, correct: correct, wrong: typedCount - correct, doneLines: doneLines };
+    }
+
+    function elapsedSec() {
+      if (!state.started || !state.startTime) return 0;
+      return (performance.now() - state.startTime) / 1000;
+    }
+
+    function speedStats(typedCount, elapsed) {
+      if (elapsed <= 0) return { cpm: 0, wpm: 0 };
+      return {
+        cpm: Math.round((typedCount / elapsed) * 60),
+        wpm: Math.round(((typedCount / 5) / elapsed) * 60)
+      };
+    }
+
+    function accuracyOf(typedCount, correct) {
+      return typedCount === 0 ? 100 : Math.round((correct / typedCount) * 100);
+    }
+
+    function updateStats() {
+      var totals = computeTotals();
+      var elapsed = elapsedSec();
+      var s = speedStats(totals.typedCount, elapsed);
+      var acc = accuracyOf(totals.typedCount, totals.correct);
+
+      els.cpm.textContent = String(s.cpm);
+      els.wpm.textContent = String(s.wpm);
+      els.acc.textContent = acc + '%';
+      els.progress.textContent = totals.doneLines + '/' + state.lines.length;
+
+      if (state.mode === 'timed') {
+        els.timeValue.textContent = String(Math.max(0, Math.ceil(state.duration - elapsed)));
+      } else {
+        els.timeValue.textContent = String(Math.floor(elapsed));
+      }
+    }
+
+    function startTimer() {
+      state.started = true;
+      state.startTime = performance.now();
+      clearInterval(state.timerId);
+      state.timerId = setInterval(tick, 100);
+    }
+
+    function tick() {
+      if (state.finished) return;
+      updateStats();
+      if (state.mode === 'timed' && elapsedSec() >= state.duration) finish();
+    }
+
+    function onInput(idx, e) {
+      if (state.finished) return;
+      if (idx !== state.currentIndex) return;
+      if (!state.started && state.inputs[idx].value.length > 0) startTimer();
+      if (e.isComposing || composingIndex === idx) return;
+      afterChange(idx);
+    }
+
+    function afterChange(idx) {
+      if (state.finished) return;
+      if (idx !== state.currentIndex) return;
+      if (!state.started && state.inputs[idx].value.length > 0) startTimer();
+      updateRow(idx);
+      updateStats();
+      advanceIfDone(idx);
+      if (allDone()) finish();
+    }
+
+    function advanceIfDone(idx) {
+      if (idx !== state.currentIndex) return;
+      if (state.inputs[idx].value !== state.lines[idx]) return;
+      /* 锁定已完成的当前行；只有下一行会被解锁并自动聚焦 */
+      state.inputs[idx].disabled = true;
+      state.focusIndex = -1;
+      if (idx + 1 < state.inputs.length) {
+        state.currentIndex = idx + 1;
+        state.inputs[state.currentIndex].disabled = false;
+        updateAllRows();
+        focusInput(state.currentIndex);
+      } else {
+        state.currentIndex = state.inputs.length;
+        updateAllRows();
+      }
+    }
+
+    function finish(reason) {
+      if (state.finished) return;
+      state.finished = true;
+      clearInterval(state.timerId);
+      state.timerId = null;
+      hideSwitchNotice();
+
+      var totals = computeTotals();
+      var elapsed = state.started ? Math.max(elapsedSec(), 0.1) : 0.1;
+      var s = speedStats(totals.typedCount, elapsed);
+      var acc = accuracyOf(totals.typedCount, totals.correct);
+
+      els.cpm.textContent = String(s.cpm);
+      els.wpm.textContent = String(s.wpm);
+      els.acc.textContent = acc + '%';
+      els.progress.textContent = totals.doneLines + '/' + state.lines.length;
+
+      els.rCpm.textContent = String(s.cpm);
+      els.rWpm.textContent = String(s.wpm);
+      els.rAcc.textContent = acc + '%';
+      els.rTime.textContent = Math.round(elapsed) + 's';
+      els.resultTitle.textContent = reason === 'switch' ? '已自动交卷' : '测试完成';
+
+      var msg = '';
+      if (reason === 'switch') {
+        msg += '因切换网页达到 ' + MAX_SWITCHES + ' 次，已自动交卷。';
+      }
+      msg += '完成 ' + totals.doneLines + ' / ' + state.lines.length + ' 行，共输入 ' + totals.typedCount + ' 字，错误 ' + totals.wrong + ' 处。';
+      if (reason === 'switch') {
+        msg += ' 本次成绩按已输入内容统计。';
+      } else if (acc >= 98) {
+        msg += ' 又准又稳，状态很棒！';
+      } else if (acc >= 90) {
+        msg += ' 准确率不错，可以再快一点。';
+      } else {
+        msg += ' 先求准，再求快，慢一点也没关系。';
+      }
+      els.rMsg.textContent = msg;
+
+      for (var i = 0; i < state.inputs.length; i++) {
+        state.inputs[i].readOnly = true;
+        state.inputs[i].disabled = true;
+        state.inputs[i].blur();
+      }
+      els.mask.classList.remove('hidden');
+      els.again.focus();
+    }
+
+    function setTimeLabel() {
+      if (state.mode === 'timed') {
+        els.timeLabel.textContent = '剩余秒数';
+        els.timeValue.textContent = String(state.duration);
+      } else {
+        els.timeLabel.textContent = '用时（秒）';
+        els.timeValue.textContent = '0';
+      }
+    }
+
+    function newRound(keepSameLines) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+      state.started = false;
+      state.finished = false;
+      state.startTime = 0;
+      state.focusIndex = -1;
+      state.currentIndex = 0;
+      state.lang = els.lang.value;
+      var modeValue = els.mode.value;
+      if (modeValue === 'full') {
+        state.mode = 'full';
+      } else {
+        state.mode = 'timed';
+        var seconds = parseInt(modeValue, 10);
+        state.duration = (isFinite(seconds) && seconds > 0) ? seconds : 60;
+      }
+      state.showHighlight = els.highlight.checked;
+      composingIndex = -1;
+
+      if (!keepSameLines || state.lines.length === 0) {
+        state.lines = pickLines(state.lang);
+      }
+
+      els.mask.classList.add('hidden');
+      setTimeLabel();
+      buildRows();
+      updateAllRows();
+      updateStats();
+      resetSwitchTracking();
+
+      if (state.inputs[0]) state.inputs[0].focus();
+      window.scrollTo(0, 0);
+    }
+
+    els.lang.addEventListener('change', function () { newRound(false); });
+    els.mode.addEventListener('change', function () { newRound(false); });
+    els.newText.addEventListener('click', function () { newRound(false); });
+    els.restart.addEventListener('click', function () { newRound(true); });
+    els.again.addEventListener('click', function () { newRound(false); });
+    els.highlight.addEventListener('change', function () {
+      state.showHighlight = els.highlight.checked;
+      updateAllRows();
+    });
+
+    /* ---------- 禁止复制原文：拦截复制 / 剪切 / 拖拽 / 右键 ---------- */
+    ['copy', 'cut', 'dragstart'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) { e.preventDefault(); }, true);
+    });
+    document.addEventListener('contextmenu', function (e) { e.preventDefault(); }, true);
+
+    /* ---------- 窗口宽度变化时重绘 Canvas（换行 / 字号断点） ---------- */
+    window.addEventListener('resize', function () {
+      updateAllRows();
+      checkDevtoolsGuard();
+    });
+    if (typeof ResizeObserver !== 'undefined') {
+      var lastObservedWidth = -1;
+      var rowsObserver = new ResizeObserver(function () {
+        var w = els.rows.clientWidth;
+        if (w !== lastObservedWidth) {
+          lastObservedWidth = w;
+          updateAllRows();
+        }
+      });
+      rowsObserver.observe(els.rows);
+    }
+
+    /* ---------- 反调试：拦截 F12 / 开发者工具快捷键 + 停靠检测 ---------- */
+    document.addEventListener('keydown', function (e) {
+      var k = (e.key || '').toLowerCase();
+      var mod = e.ctrlKey || e.metaKey;
+      var blocked = false;
+      if (e.key === 'F12') blocked = true;
+      if (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || k === 'k' || k === 'm')) blocked = true;
+      if (mod && !e.shiftKey && (k === 'u' || k === 's')) blocked = true;
+      if (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'c' || k === 'u')) blocked = true;
+      if (blocked) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+
+    var guardOpen = false;
+
+    function devtoolsLikelyOpen() {
+      if (window.top !== window.self) return false;
+      var wDiff = window.outerWidth - window.innerWidth;
+      var hDiff = window.outerHeight - window.innerHeight;
+      return wDiff > 170 || hDiff > 210;
+    }
+
+    function checkDevtoolsGuard() {
+      var open = devtoolsLikelyOpen();
+      if (open === guardOpen) return;
+      guardOpen = open;
+      document.body.classList.toggle('devtools-open', open);
+      els.guard.classList.toggle('hidden', !open);
+      if (open) {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        state.focusIndex = -1;
+        updateAllRows();
+      } else {
+        if (!state.finished && state.currentIndex < state.inputs.length && !state.inputs[state.currentIndex].disabled) {
+          focusInput(state.currentIndex);
+        }
+      }
+    }
+
+    setInterval(checkDevtoolsGuard, 600);
+    checkDevtoolsGuard();
+
+    /* ---------- 切屏检测：切换网页 / 窗口累计达 3 次直接交卷 ---------- */
+    var MAX_SWITCHES = 3;
+    var switchCount = 0;
+    var isAway = false;
+    var pendingSwitchNotice = '';
+    var noticeTimer = null;
+
+    function hideSwitchNotice() {
+      if (noticeTimer) {
+        clearTimeout(noticeTimer);
+        noticeTimer = null;
+      }
+      els.switchNotice.classList.add('hidden');
+    }
+
+    function showSwitchNotice(text) {
+      els.switchNotice.textContent = text;
+      els.switchNotice.classList.remove('hidden');
+      if (noticeTimer) clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(function () {
+        els.switchNotice.classList.add('hidden');
+        noticeTimer = null;
+      }, 5000);
+    }
+
+    function updateSwitchDisplay() {
+      els.switchCount.textContent = switchCount + '/' + MAX_SWITCHES;
+    }
+
+    function resetSwitchTracking() {
+      switchCount = 0;
+      isAway = false;
+      pendingSwitchNotice = '';
+      hideSwitchNotice();
+      updateSwitchDisplay();
+      els.resultTitle.textContent = '测试完成';
+    }
+
+    function leavePageDetected() {
+      if (state.finished) return;
+      checkDevtoolsGuard();
+      if (guardOpen) return;
+      if (isAway) return;
+      isAway = true;
+      switchCount++;
+      updateSwitchDisplay();
+      if (switchCount >= MAX_SWITCHES) {
+        pendingSwitchNotice = '';
+        finish('switch');
+      } else {
+        pendingSwitchNotice = '检测到切换网页 ' + switchCount + ' 次（上限 ' + MAX_SWITCHES + ' 次），再切换 ' + (MAX_SWITCHES - switchCount) + ' 次将直接交卷！';
+      }
+    }
+
+    function backToPageDetected() {
+      isAway = false;
+      if (pendingSwitchNotice && !state.finished) {
+        showSwitchNotice(pendingSwitchNotice);
+      }
+      pendingSwitchNotice = '';
+    }
+
+    window.addEventListener('blur', leavePageDetected);
+    window.addEventListener('focus', backToPageDetected);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) leavePageDetected();
+      else backToPageDetected();
+    });
+
+    newRound(false);
+  })();
+  </script>
+</body>
+</html>

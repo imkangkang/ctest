@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5f2">
+  <meta name="description" content="4 分钟小键盘数字录入测试：随机生成含两位小数的数字，实时判错并自动计时。">
+  <title>小键盘录入题 · 数字输入测试</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#questionList">跳到录入题目</a>
+
+  <div class="page-shell">
+    <div class="exam-layout">
+      <main class="exam-main" aria-labelledby="examTitle">
+        <header class="exam-heading">
+          <h1 id="examTitle">
+            <span class="exam-index">1</span>
+            <span class="exam-separator" aria-hidden="true">·</span>
+            <span>小键盘录入题</span>
+          </h1>
+          <p class="exam-subtitle">共 <strong id="totalCount">100</strong> 个数字，满分 100 分</p>
+        </header>
+
+        <section class="table-card" aria-label="数字录入列表">
+          <div class="table-scroll" id="tableScroll">
+            <div class="number-table" role="table" aria-label="小键盘录入题">
+              <div class="table-head" role="row">
+                <div class="head-cell index-head" role="columnheader">序号</div>
+                <div class="head-cell number-head" role="columnheader">数字</div>
+                <div class="head-cell input-head" role="columnheader">用户输入</div>
+              </div>
+              <div class="table-body" id="questionList" role="rowgroup"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="side-panel" aria-label="考试状态">
+        <section class="status-card" id="statusCard" aria-labelledby="statusTitle">
+          <h2 class="sr-only" id="statusTitle">考试状态</h2>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">
+                <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <rect x="4" y="3.5" width="16" height="17" rx="2.5"/>
+                  <path d="m8.2 12 2.6 2.6 5-5.4"/>
+                </svg>
+                <span>完成情况</span>
+              </div>
+              <div class="metric-number" aria-hidden="true">
+                <span id="completedCount">000</span><span class="metric-divider">/</span><span class="metric-total" id="totalMetric">100</span>
+              </div>
+              <span class="sr-only" id="completionStatus" role="status" aria-live="polite">已完成 0 / 100</span>
+            </div>
+
+            <div class="metric metric-time" id="timeMetric">
+              <div class="metric-label">
+                <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <circle cx="12" cy="12.4" r="8.4"/>
+                  <path d="M12 7.7v5l3.2 1.9"/>
+                  <path d="M9.5 2.8h5"/>
+                </svg>
+                <span>剩余时间</span>
+              </div>
+              <div class="metric-number" id="timer" aria-label="剩余时间 4 分钟">04:00</div>
+            </div>
+          </div>
+
+          <div class="progress-track" id="progressBar" role="progressbar" aria-label="完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+
+          <button class="finish-btn" id="finishBtn" type="button">结束考试</button>
+          <p class="finish-hint" id="finishHint">交卷后不可修改答案</p>
+        </section>
+
+        <section class="guide-card" aria-labelledby="guideTitle">
+          <h2 class="guide-title" id="guideTitle">作答须知</h2>
+          <ol class="guide-list">
+            <li>
+              <span class="guide-num" aria-hidden="true">01</span>
+              <p>按左侧数字原样录入，<br><strong>保留小数点后两位</strong>。</p>
+            </li>
+            <li>
+              <span class="guide-num" aria-hidden="true">02</span>
+              <p>输入错误会立即标红；<br>按 Enter 键进入下一行。</p>
+            </li>
+            <li>
+              <span class="guide-num" aria-hidden="true">03</span>
+              <p>考试期间<strong>禁止复制、粘贴或拖放</strong>；<br>请使用键盘逐字录入。</p>
+            </li>
+            <li>
+              <span class="guide-num" aria-hidden="true">04</span>
+              <p>限时 4 分钟，<br>时间到将自动交卷。</p>
+            </li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <dialog class="dialog confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmDescription">
+    <div class="dialog-surface">
+      <div class="dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7.4v5.4"/>
+          <circle cx="12" cy="16.2" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <h2 id="confirmTitle">确认结束考试？</h2>
+      <p id="confirmDescription">结束后将无法继续修改答案。</p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" id="cancelFinish" type="button">继续作答</button>
+        <button class="btn btn-primary" id="confirmFinish" type="button">确认交卷</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog result-dialog" id="resultDialog" aria-labelledby="resultTitle" aria-describedby="resultSummary">
+    <div class="dialog-surface result-surface">
+      <button class="result-close" id="closeResult" type="button" aria-label="关闭成绩，查看答题情况">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>
+        </svg>
+      </button>
+      <p class="result-kicker" id="resultKicker">考试结束</p>
+      <h2 id="resultTitle">本次成绩</h2>
+      <div class="result-score" aria-label="得分">
+        <span id="scoreValue">0</span><span class="score-unit">分</span>
+      </div>
+      <p class="result-summary" id="resultSummary"></p>
+
+      <div class="result-grid">
+        <div class="result-stat result-stat-correct">
+          <span class="stat-label">答对</span>
+          <div class="stat-value"><span id="correctResult">0</span><small>题</small></div>
+        </div>
+        <div class="result-stat result-stat-wrong">
+          <span class="stat-label">答错</span>
+          <div class="stat-value"><span id="wrongResult">0</span><small>题</small></div>
+        </div>
+        <div class="result-stat">
+          <span class="stat-label">未作答</span>
+          <div class="stat-value"><span id="unansweredResult">0</span><small>题</small></div>
+        </div>
+      </div>
+
+      <div class="result-meta">
+        <span>正确率 <strong id="accuracyText">0%</strong></span>
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span>用时 <strong id="timeUsed">00:00</strong></span>
+      </div>
+
+      <div class="dialog-actions result-actions">
+        <button class="btn btn-secondary" id="reviewBtn" type="button">查看答题情况</button>
+        <button class="btn btn-primary" id="retryBtn" type="button">再测一次</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="antiCheatToast" role="status" aria-live="polite">
+    考试期间禁止复制、粘贴或拖放内容
+  </div>
+  <div class="sr-only" id="liveRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

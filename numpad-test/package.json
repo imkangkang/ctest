@@ -1,0 +1,12 @@
+{
+  "name": "numpad-number-entry-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "4 分钟小键盘数字录入测试网页，纯 HTML / CSS / JavaScript，无运行时依赖。",
+  "scripts": {
+    "test": "node tests/e2e.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

@@ -1,0 +1,18 @@
+# 依赖与测试产物
+node_modules/
+test-results/
+playwright-report/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+
+# 自动作答 / OCR 辅助脚本及其运行产物（不纳入本仓库）
+retail-wealth-exam/auto-answer.js
+retail-wealth-exam/ocr-auto-answer.cmd
+retail-wealth-exam/ocr-auto-answer.vbs
+retail-wealth-exam/tools/ocr_auto_answer.py
+retail-wealth-exam/tools/ocr_vendor/
+retail-wealth-exam/ocr-output/
+retail-wealth-exam/vbs_echo.txt
