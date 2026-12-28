@@ -8,6 +8,19 @@
 | [numpad-test](numpad-test/) | [index.html](numpad-test/index.html) | 小键盘数字录入测试：4 分钟 100 题随机出题，实时判错、自动交卷；详见 [README](numpad-test/README.md) |
 | [retail-wealth-exam](retail-wealth-exam/) | [index.html](retail-wealth-exam/index.html) | 零售财富运营资格考试模拟：随机组卷 45 题 / 30 分钟，内置题库，交卷后可回看原卷；详见 [README](retail-wealth-exam/README.md) |
 
+## 在线访问
+
+已通过 GitHub Pages 发布，直接打开即可使用：
+
+| 页面 | 在线地址 |
+| --- | --- |
+| 入口首页 | <https://imkangkang.github.io/ctest/> |
+| 打字速度测试 | <https://imkangkang.github.io/ctest/typing-practice/> |
+| 小键盘数字录入测试 | <https://imkangkang.github.io/ctest/numpad-test/> |
+| 零售财富运营资格考试 | <https://imkangkang.github.io/ctest/retail-wealth-exam/> |
+
+GitHub 仓库：<https://github.com/imkangkang/ctest> · CNB 仓库：<https://cnb.cool/cmbcat/ctest>
+
 ## 打开方式
 
 - **直接使用**：双击各目录下的 `index.html` 即可离线运行，无需安装或构建。
@@ -18,6 +31,7 @@
 
 ```text
 .
+├── index.html            # 入口首页（GitHub Pages 站点根）
 ├── typing-practice/
 │   └── index.html
 ├── numpad-test/
